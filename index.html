@@ -6,7 +6,7 @@
     <title>轻待办 · 每天清空一点</title>
     <meta
       name="description"
-      content="一个轻量的待办清单，支持添加、完成、筛选，并提供 5 套可切换的主题。"
+      content="一个轻量的待办清单，支持添加、完成、筛选，并提供 8 套可切换的主题。"
     />
     <meta name="theme-color" content="#f5f2fb" />
     <link
@@ -21,7 +21,11 @@
           var raw = localStorage.getItem("qingdaiban:v1");
           if (!raw) return;
           var theme = JSON.parse(raw).theme;
-          if (["dawn", "midnight", "forest", "ocean", "sakura"].indexOf(theme) !== -1) {
+          if (
+            ["dawn", "midnight", "forest", "ocean", "sakura", "sunset", "mint", "galaxy"].indexOf(
+              theme
+            ) !== -1
+          ) {
             document.documentElement.setAttribute("data-theme", theme);
           }
         } catch (error) {
@@ -110,6 +114,36 @@
           >
             <span class="swatch" aria-hidden="true"></span>
             <span class="theme-name">樱花</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option"
+            data-theme-option="sunset"
+            role="radio"
+            aria-checked="false"
+          >
+            <span class="swatch" aria-hidden="true"></span>
+            <span class="theme-name">日落</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option"
+            data-theme-option="mint"
+            role="radio"
+            aria-checked="false"
+          >
+            <span class="swatch" aria-hidden="true"></span>
+            <span class="theme-name">薄荷</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option"
+            data-theme-option="galaxy"
+            role="radio"
+            aria-checked="false"
+          >
+            <span class="swatch" aria-hidden="true"></span>
+            <span class="theme-name">星河</span>
           </button>
         </div>
       </section>

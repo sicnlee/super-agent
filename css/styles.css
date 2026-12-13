@@ -1,6 +1,6 @@
 /* ==========================================================================
    轻待办 — theme tokens
-   Five switchable themes: 云白 / 夜幕 / 森林 / 海洋 / 樱花
+   Eight switchable themes: 云白 / 夜幕 / 森林 / 海洋 / 樱花 / 日落 / 薄荷 / 星河
    ========================================================================== */
 
 :root {
@@ -146,6 +146,87 @@
   --danger: #c9304f;
   --danger-soft: rgba(201, 48, 79, 0.1);
   --check-border: #d3b3c0;
+}
+
+/* 日落 */
+[data-theme="sunset"] {
+  color-scheme: light;
+  --page: #fdf1e7;
+  --glow-1: rgba(251, 146, 60, 0.36);
+  --glow-2: rgba(244, 114, 182, 0.26);
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-solid: #ffffff;
+  --panel: rgba(255, 255, 255, 0.52);
+  --text: #3a2318;
+  --muted: #7d5f50;
+  --faint: #a98a79;
+  --accent: #c94f22;
+  --accent-strong: #a83d16;
+  --accent-2: #f59e0b;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(201, 79, 34, 0.13);
+  --border: rgba(58, 35, 24, 0.09);
+  --border-strong: rgba(58, 35, 24, 0.18);
+  --item-hover: rgba(201, 79, 34, 0.06);
+  --track: rgba(58, 35, 24, 0.08);
+  --shadow: rgba(160, 72, 40, 0.16);
+  --danger: #c8403a;
+  --danger-soft: rgba(200, 64, 58, 0.1);
+  --check-border: #d9b8a6;
+}
+
+/* 薄荷 */
+[data-theme="mint"] {
+  color-scheme: light;
+  --page: #eefaf5;
+  --glow-1: rgba(52, 211, 153, 0.3);
+  --glow-2: rgba(125, 211, 252, 0.3);
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-solid: #ffffff;
+  --panel: rgba(255, 255, 255, 0.52);
+  --text: #12302a;
+  --muted: #557a70;
+  --faint: #86a79d;
+  --accent: #0b7f61;
+  --accent-strong: #08664d;
+  --accent-2: #34d399;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(11, 127, 97, 0.13);
+  --border: rgba(18, 48, 42, 0.09);
+  --border-strong: rgba(18, 48, 42, 0.18);
+  --item-hover: rgba(11, 127, 97, 0.06);
+  --track: rgba(18, 48, 42, 0.08);
+  --shadow: rgba(12, 105, 85, 0.16);
+  --danger: #cf4444;
+  --danger-soft: rgba(207, 68, 68, 0.1);
+  --check-border: #a9cfc5;
+}
+
+/* 星河 */
+[data-theme="galaxy"] {
+  color-scheme: dark;
+  --page: #0d0a1a;
+  --glow-1: rgba(168, 85, 247, 0.3);
+  --glow-2: rgba(244, 114, 182, 0.18);
+  --surface: rgba(26, 20, 45, 0.76);
+  --surface-solid: #1e1733;
+  --panel: rgba(255, 255, 255, 0.04);
+  --text: #f4efff;
+  --muted: #b0a6c9;
+  --faint: #857a9f;
+  --accent: #a855f7;
+  --accent-strong: #c084fc;
+  --accent-2: #f472b6;
+  --accent-contrast: #160f2a;
+  --accent-soft: rgba(168, 85, 247, 0.18);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --item-hover: rgba(168, 85, 247, 0.1);
+  --track: rgba(255, 255, 255, 0.08);
+  --shadow: rgba(0, 0, 0, 0.55);
+  --danger: #ff7b9c;
+  --danger-soft: rgba(255, 123, 156, 0.12);
+  --check-border: #554a75;
 }
 
 /* ==========================================================================
@@ -380,8 +461,8 @@ button {
 }
 
 .theme-picker {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   flex: 1;
   min-width: 0;
@@ -444,6 +525,18 @@ button {
 
 .theme-option[data-theme-option="sakura"] .swatch {
   background: linear-gradient(135deg, #e76a93, #ffd0dc);
+}
+
+.theme-option[data-theme-option="sunset"] .swatch {
+  background: linear-gradient(135deg, #f97316, #fbbf24);
+}
+
+.theme-option[data-theme-option="mint"] .swatch {
+  background: linear-gradient(135deg, #0f9f7a, #5eead4);
+}
+
+.theme-option[data-theme-option="galaxy"] .swatch {
+  background: linear-gradient(135deg, #1e1733 30%, #a855f7 70%, #f472b6);
 }
 
 /* ==========================================================================
@@ -866,7 +959,6 @@ button {
   }
 
   .theme-option {
-    flex: 1;
     justify-content: center;
     padding: 6px 6px;
   }

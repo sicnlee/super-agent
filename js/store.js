@@ -22,7 +22,16 @@
   var STORAGE_KEY = "qingdaiban:v1";
   var STATE_VERSION = 1;
   var MAX_TEXT_LENGTH = 200;
-  var THEMES = Object.freeze(["dawn", "midnight", "forest", "ocean", "sakura"]);
+  var THEMES = Object.freeze([
+    "dawn",
+    "midnight",
+    "forest",
+    "ocean",
+    "sakura",
+    "sunset",
+    "mint",
+    "galaxy",
+  ]);
   var DEFAULT_THEME = "dawn";
   var FILTERS = Object.freeze(["all", "active", "completed"]);
 

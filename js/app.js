@@ -20,6 +20,9 @@
     forest: "#eff7f0",
     ocean: "#eef5fb",
     sakura: "#fdf0f4",
+    sunset: "#fdf1e7",
+    mint: "#eefaf5",
+    galaxy: "#0d0a1a",
   };
 
   var EMPTY_STATES = {

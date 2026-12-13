@@ -4,10 +4,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const Store = require("../js/store.js");
 
-test("there are exactly five unique themes", function () {
-  assert.equal(Store.THEMES.length, 5);
-  assert.equal(new Set(Store.THEMES).size, 5);
+test("there are exactly eight unique themes", function () {
+  assert.equal(Store.THEMES.length, 8);
+  assert.equal(new Set(Store.THEMES).size, 8);
   assert.ok(Store.THEMES.includes(Store.DEFAULT_THEME));
+  assert.deepEqual(Store.THEMES.slice(-3), ["sunset", "mint", "galaxy"]);
 });
 
 test("createTodo trims text and applies safe defaults", function () {
