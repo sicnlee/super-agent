@@ -175,35 +175,14 @@
         </div>
 
         <div class="date-row">
-          <label class="date-field" id="date-field">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <rect
-                x="3.5"
-                y="5"
-                width="17"
-                height="15.5"
-                rx="3"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-              />
-              <path
-                d="M8 3v4M16 3v4M3.5 9.5h17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-            <span id="date-label">截止日期</span>
-            <input
-              class="date-input"
-              id="due-date"
-              name="due-date"
-              type="date"
-              aria-label="截止日期（可选）"
-            />
-          </label>
+          <label class="date-label" id="date-label" for="due-date">截止日期</label>
+          <input
+            class="date-input"
+            id="due-date"
+            name="due-date"
+            type="date"
+            aria-label="截止日期（可选）"
+          />
           <button
             type="button"
             class="btn-date-clear"
@@ -221,6 +200,7 @@
               />
             </svg>
           </button>
+          <span class="date-state" id="date-state" aria-live="polite"></span>
           <span class="date-optional">可选</span>
         </div>
       </form>

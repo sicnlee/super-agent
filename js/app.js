@@ -55,9 +55,9 @@
     themeColor: document.querySelector('meta[name="theme-color"]'),
     composer: document.getElementById("composer"),
     input: document.getElementById("new-todo"),
-    dateField: document.getElementById("date-field"),
-    dateLabel: document.getElementById("date-label"),
+    dateLabel: document.querySelector(".date-label"),
     dateInput: document.getElementById("due-date"),
+    dateState: document.getElementById("date-state"),
     clearDate: document.getElementById("clear-due-date"),
     filters: document.getElementById("filters"),
     list: document.getElementById("todo-list"),
@@ -134,10 +134,37 @@
     var due = hasDate ? formatDueDate(normalized) : null;
 
     elements.dateInput.value = normalized || "";
-    elements.dateField.classList.toggle("has-date", hasDate);
-    elements.dateLabel.textContent = due ? due.short : "截止日期";
-    elements.dateField.title = due ? "截止日期：" + due.full : "选择截止日期";
+    elements.dateInput.classList.toggle("has-date", hasDate);
+    elements.dateInput.title = due ? "截止日期：" + due.full : "选择截止日期";
     elements.clearDate.hidden = !hasDate;
+
+    var stateText = "";
+    var overdue = false;
+    if (due) {
+      if (due.state === "overdue") {
+        stateText = "已逾期";
+        overdue = true;
+      } else if (due.state === "today") {
+        stateText = "今天";
+      } else if (due.state === "tomorrow") {
+        stateText = "明天";
+      }
+    }
+
+    elements.dateState.textContent = stateText;
+    elements.dateState.classList.toggle("is-overdue", overdue);
+  }
+
+  function openDatePicker() {
+    if (typeof elements.dateInput.showPicker === "function") {
+      try {
+        elements.dateInput.showPicker();
+        return;
+      } catch (error) {
+        /* Fall through to focusing the native control. */
+      }
+    }
+    elements.dateInput.focus();
   }
 
   function applyTheme() {
@@ -336,6 +363,25 @@
 
   elements.dateInput.addEventListener("input", function () {
     setDateFieldValue(elements.dateInput.value);
+  });
+
+  elements.dateInput.addEventListener("click", function () {
+    if (typeof elements.dateInput.showPicker === "function") {
+      try {
+        elements.dateInput.showPicker();
+      } catch (error) {
+        /* The native control still handles the click as a fallback. */
+      }
+    }
+  });
+
+  elements.dateLabel.addEventListener("click", function (event) {
+    if (typeof elements.dateInput.showPicker === "function") {
+      event.preventDefault();
+      openDatePicker();
+    } else {
+      elements.dateInput.focus();
+    }
   });
 
   elements.clearDate.addEventListener("click", function () {
