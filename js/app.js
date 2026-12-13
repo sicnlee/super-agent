@@ -46,6 +46,8 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var EMPTY_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5V3.6A1.6 1.6 0 0 1 10.6 2h2.8A1.6 1.6 0 0 1 15 3.6v.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.5 11h7M8.5 14.5h4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var DUE_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3.5 9.5h17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
   var elements = {
     root: document.documentElement,
@@ -53,6 +55,10 @@
     themeColor: document.querySelector('meta[name="theme-color"]'),
     composer: document.getElementById("composer"),
     input: document.getElementById("new-todo"),
+    dateField: document.getElementById("date-field"),
+    dateLabel: document.getElementById("date-label"),
+    dateInput: document.getElementById("due-date"),
+    clearDate: document.getElementById("clear-due-date"),
     filters: document.getElementById("filters"),
     list: document.getElementById("todo-list"),
     remaining: document.getElementById("remaining-count"),
@@ -80,6 +86,58 @@
     } catch (error) {
       /* Storage can be unavailable in private mode; the app still works in memory. */
     }
+  }
+
+  function parseISODate(value) {
+    var parts = value.split("-");
+    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  }
+
+  function formatDateShort(date) {
+    var now = new Date();
+    var prefix = date.getFullYear() === now.getFullYear() ? "" : date.getFullYear() + "年";
+    return prefix + (date.getMonth() + 1) + "月" + date.getDate() + "日";
+  }
+
+  function formatDueDate(value) {
+    var date = parseISODate(value);
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    var target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var diff = Math.round((target.getTime() - today.getTime()) / 86400000);
+    var full =
+      date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日";
+    var short;
+
+    if (diff === 0) {
+      short = "今天";
+    } else if (diff === 1) {
+      short = "明天";
+    } else if (diff === -1) {
+      short = "昨天";
+    } else {
+      short = formatDateShort(date);
+    }
+
+    return {
+      label: diff < 0 ? "已逾期 · " + short : short,
+      short: short,
+      full: full,
+      state: diff < 0 ? "overdue" : diff === 0 ? "today" : diff === 1 ? "tomorrow" : "future",
+    };
+  }
+
+  function setDateFieldValue(value) {
+    var normalized = Store.normalizeDueDate(value);
+    var hasDate = Boolean(normalized);
+    var due = hasDate ? formatDueDate(normalized) : null;
+
+    elements.dateInput.value = normalized || "";
+    elements.dateField.classList.toggle("has-date", hasDate);
+    elements.dateLabel.textContent = due ? due.short : "截止日期";
+    elements.dateField.title = due ? "截止日期：" + due.full : "选择截止日期";
+    elements.clearDate.hidden = !hasDate;
   }
 
   function applyTheme() {
@@ -149,7 +207,25 @@
     text.className = "todo-text";
     text.textContent = todo.text;
 
-    label.append(checkbox, checkmark, text);
+    var body = document.createElement("span");
+    body.className = "todo-body";
+    body.append(text);
+
+    if (todo.dueDate) {
+      var due = formatDueDate(todo.dueDate);
+      var dueBadge = document.createElement("span");
+      dueBadge.className = "todo-due";
+      dueBadge.dataset.state = todo.done ? "done" : due.state;
+      dueBadge.title = "截止日期：" + due.full;
+      dueBadge.innerHTML = DUE_ICON;
+
+      var dueText = document.createElement("span");
+      dueText.textContent = todo.done ? due.short : due.label;
+      dueBadge.append(dueText);
+      body.append(dueBadge);
+    }
+
+    label.append(checkbox, checkmark, body);
 
     var remove = document.createElement("button");
     remove.type = "button";
@@ -228,7 +304,10 @@
     event.preventDefault();
 
     var value = elements.input.value;
-    var nextTodos = Store.addTodo(state.todos, value, { now: Date.now() });
+    var nextTodos = Store.addTodo(state.todos, value, {
+      now: Date.now(),
+      dueDate: elements.dateInput.value,
+    });
 
     if (nextTodos === state.todos) {
       flashInvalid();
@@ -241,6 +320,7 @@
     state = Object.assign({}, state, { todos: nextTodos });
     freshId = nextTodos[nextTodos.length - 1].id;
     elements.input.value = "";
+    setDateFieldValue("");
     persist();
     render();
     elements.input.focus();
@@ -248,6 +328,19 @@
 
   elements.input.addEventListener("input", function () {
     elements.composer.classList.remove("is-invalid");
+  });
+
+  elements.dateInput.addEventListener("change", function () {
+    setDateFieldValue(elements.dateInput.value);
+  });
+
+  elements.dateInput.addEventListener("input", function () {
+    setDateFieldValue(elements.dateInput.value);
+  });
+
+  elements.clearDate.addEventListener("click", function () {
+    setDateFieldValue("");
+    elements.input.focus();
   });
 
   elements.list.addEventListener("change", function (event) {
@@ -360,5 +453,6 @@
     render();
   });
 
+  setDateFieldValue(elements.dateInput.value);
   render();
 })();

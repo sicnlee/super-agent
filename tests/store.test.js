@@ -18,8 +18,25 @@ test("createTodo trims text and applies safe defaults", function () {
     id: "t1",
     text: "写周报",
     done: false,
+    dueDate: null,
     createdAt: 123,
   });
+});
+
+test("createTodo stores a valid due date", function () {
+  const todo = Store.createTodo("交方案", { dueDate: "2026-12-20" });
+  assert.equal(todo.dueDate, "2026-12-20");
+});
+
+test("normalizeDueDate rejects impossible and malformed dates", function () {
+  assert.equal(Store.normalizeDueDate("2026-12-20"), "2026-12-20");
+  assert.equal(Store.normalizeDueDate("2026-02-29"), null);
+  assert.equal(Store.normalizeDueDate("2026-02-30"), null);
+  assert.equal(Store.normalizeDueDate("2026-13-01"), null);
+  assert.equal(Store.normalizeDueDate("2026-1-1"), null);
+  assert.equal(Store.normalizeDueDate("not-a-date"), null);
+  assert.equal(Store.normalizeDueDate(""), null);
+  assert.equal(Store.normalizeDueDate(null), null);
 });
 
 test("createTodo rejects blank and non-string input", function () {
@@ -153,8 +170,8 @@ test("normalizeState repairs malformed stored data", function () {
     version: 99,
     theme: "not-a-theme",
     todos: [
-      { id: "keep", text: "  保留  ", done: true, createdAt: 10 },
-      { id: "keep", text: "重复 id", done: "yes", createdAt: "bad" },
+      { id: "keep", text: "  保留  ", done: true, createdAt: 10, dueDate: "2026-12-20" },
+      { id: "keep", text: "重复 id", done: "yes", createdAt: "bad", dueDate: "2026-02-30" },
       { text: "缺少 id" },
       { id: "blank", text: "   " },
       null,
@@ -168,9 +185,12 @@ test("normalizeState repairs malformed stored data", function () {
   assert.equal(normalized.todos[0].id, "keep");
   assert.equal(normalized.todos[0].text, "保留");
   assert.equal(normalized.todos[0].done, true);
+  assert.equal(normalized.todos[0].dueDate, "2026-12-20");
   assert.equal(normalized.todos[1].done, false);
+  assert.equal(normalized.todos[1].dueDate, null);
   assert.notEqual(normalized.todos[1].id, "keep");
   assert.equal(normalized.todos[2].done, false);
+  assert.equal(normalized.todos[2].dueDate, null);
   assert.ok(normalized.todos[2].id);
 });
 
@@ -180,17 +200,21 @@ test("parseState handles empty, corrupt and valid payloads", function () {
   assert.equal(Store.parseState(null), null);
 
   const parsed = Store.parseState(
-    JSON.stringify({ theme: "ocean", todos: [{ id: "1", text: "游泳", done: false, createdAt: 5 }] })
+    JSON.stringify({
+      theme: "ocean",
+      todos: [{ id: "1", text: "游泳", done: false, dueDate: "2026-12-24", createdAt: 5 }],
+    })
   );
 
   assert.equal(parsed.theme, "ocean");
   assert.equal(parsed.todos[0].text, "游泳");
+  assert.equal(parsed.todos[0].dueDate, "2026-12-24");
 });
 
 test("serializeState round-trips through parseState", function () {
   const state = {
     theme: "sakura",
-    todos: [{ id: "1", text: "看花", done: true, createdAt: 5 }],
+    todos: [{ id: "1", text: "看花", done: true, dueDate: "2026-03-28", createdAt: 5 }],
   };
 
   const parsed = Store.parseState(Store.serializeState(state));

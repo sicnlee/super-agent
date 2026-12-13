@@ -47,6 +47,27 @@
     return value.trim().slice(0, MAX_TEXT_LENGTH);
   }
 
+  function normalizeDueDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+
+    var year = Number(value.slice(0, 4));
+    var month = Number(value.slice(5, 7));
+    var day = Number(value.slice(8, 10));
+
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+    var date = new Date(year, month - 1, day);
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+
+    return value;
+  }
+
   function createTodo(text, options) {
     var settings = options || {};
     var value = normalizeText(text);
@@ -56,6 +77,7 @@
       id: typeof settings.id === "string" && settings.id ? settings.id : createId(),
       text: value,
       done: false,
+      dueDate: normalizeDueDate(settings.dueDate),
       createdAt: Number.isFinite(settings.now) ? settings.now : Date.now(),
     };
   }
@@ -129,6 +151,7 @@
           id: id,
           text: text,
           done: item.done === true,
+          dueDate: normalizeDueDate(item.dueDate),
           createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now(),
         });
       });
@@ -164,6 +187,7 @@
     FILTERS: FILTERS,
     createId: createId,
     normalizeText: normalizeText,
+    normalizeDueDate: normalizeDueDate,
     createTodo: createTodo,
     addTodo: addTodo,
     toggleTodo: toggleTodo,

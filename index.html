@@ -6,7 +6,7 @@
     <title>轻待办 · 每天清空一点</title>
     <meta
       name="description"
-      content="一个轻量的待办清单，支持添加、完成、筛选，并提供 8 套可切换的主题。"
+      content="一个轻量的待办清单，支持添加、完成、筛选、截止日期，并提供 8 套可切换的主题。"
     />
     <meta name="theme-color" content="#f5f2fb" />
     <link
@@ -149,28 +149,80 @@
       </section>
 
       <form class="composer" id="composer" autocomplete="off">
-        <label class="sr-only" for="new-todo">添加一条待办</label>
-        <input
-          class="composer-input"
-          id="new-todo"
-          name="new-todo"
-          type="text"
-          maxlength="200"
-          placeholder="添加一条待办，按 Enter 保存"
-          spellcheck="false"
-        />
-        <button class="btn-add" type="submit">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              d="M12 5v14M5 12h14"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
+        <div class="composer-main">
+          <label class="sr-only" for="new-todo">添加一条待办</label>
+          <input
+            class="composer-input"
+            id="new-todo"
+            name="new-todo"
+            type="text"
+            maxlength="200"
+            placeholder="添加一条待办，按 Enter 保存"
+            spellcheck="false"
+          />
+          <button class="btn-add" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 5v14M5 12h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>添加</span>
+          </button>
+        </div>
+
+        <div class="date-row">
+          <label class="date-field" id="date-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect
+                x="3.5"
+                y="5"
+                width="17"
+                height="15.5"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M8 3v4M16 3v4M3.5 9.5h17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span id="date-label">截止日期</span>
+            <input
+              class="date-input"
+              id="due-date"
+              name="due-date"
+              type="date"
+              aria-label="截止日期（可选）"
             />
-          </svg>
-          <span>添加</span>
-        </button>
+          </label>
+          <button
+            type="button"
+            class="btn-date-clear"
+            id="clear-due-date"
+            aria-label="清除截止日期"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <span class="date-optional">可选</span>
+        </div>
       </form>
 
       <div class="toolbar">
